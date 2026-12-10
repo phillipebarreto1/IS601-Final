@@ -51,6 +51,18 @@ async def post_customer(customer: Customer):
     return customer
 
 
+@app.delete("/customers/{cust_id}")
+async def delete_customer(cust_id: int):
+    cursor.execute('DELETE FROM customers WHERE id=?;', (cust_id,))
+
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Customer ID not found")
+
+    connection.commit()
+
+    return {"message": "Customer deleted successfully"}
+
+
 @app.get("/items/{item_id}")
 async def get_item(item_id: int):
     cursor.execute('SELECT id, name, price FROM items WHERE id=?;', (item_id,))
