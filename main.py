@@ -40,6 +40,17 @@ async def get_customer(cust_id: int):
     raise HTTPException(status_code=404, detail="Customer ID not found")
 
 
+@app.post("/customers")
+async def post_customer(customer: Customer):
+    cursor.execute('INSERT INTO customers (name, phone) VALUES (?, ?);',
+                   (customer.name, customer.phone))
+
+    customer.cust_id = cursor.lastrowid
+    connection.commit()
+
+    return customer
+
+
 @app.get("/items/{item_id}")
 async def get_item(item_id: int):
     cursor.execute('SELECT id, name, price FROM items WHERE id=?;', (item_id,))
@@ -49,6 +60,17 @@ async def get_item(item_id: int):
         return Item(item_id=item[0], name=item[1], price=item[2])
 
     raise HTTPException(status_code=404, detail="Item ID not found")
+
+
+@app.post("/items")
+async def post_item(item: Item):
+    cursor.execute('INSERT INTO items (name, price) VALUES (?, ?);',
+                   (item.name, item.price))
+
+    item.item_id = cursor.lastrowid
+    connection.commit()
+
+    return item
 
 
 @app.get("/orders/{order_id}")
@@ -78,3 +100,19 @@ async def get_order(order_id: int):
         )
 
     raise HTTPException(status_code=404, detail="Order ID not found")
+
+
+@app.post("/orders")
+async def post_order(order: Order):
+    cursor.execute('INSERT INTO orders (timestamp, cust_id, notes) VALUES (?, ?, ?);',
+                   (order.timestamp, order.cust_id, order.notes))
+
+    order.order_id = cursor.lastrowid
+
+    for item in order.items:
+        cursor.execute('INSERT INTO item_list (order_id, item_id) VALUES (?, ?);',
+                       (order.order_id, item.item_id))
+
+    connection.commit()
+
+    return order
