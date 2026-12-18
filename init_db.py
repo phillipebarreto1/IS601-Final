@@ -1,7 +1,7 @@
 import sqlite3
 import json
 
-connection = sqlite3.connect("dosa.db")
+connection = sqlite3.connect("db.sqlite")
 cursor = connection.cursor()
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS customers(
@@ -19,10 +19,11 @@ CREATE TABLE IF NOT EXISTS items(
 """)
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS orders(
-	id INTEGER PRIMARY KEY,
-	timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-	cust_id INT NOT NULL,
-    notes TEXT
+    id INTEGER PRIMARY KEY,
+    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    cust_id INT NOT NULL,
+    notes TEXT,
+    FOREIGN KEY(cust_id) REFERENCES customers(id)
 );
 """)
 cursor.execute("""
